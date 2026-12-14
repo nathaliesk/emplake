@@ -78,5 +78,5 @@ test/engine_test.dart          testes do motor do jogo
 
 O workflow `.github/workflows/deploy.yml` compila a versão web e publica a cada push na `main`.
 No repositório: **Settings → Pages → Source: GitHub Actions**. Link final:
-`https://SEU-USUARIO.github.io/emplake/`. Adicione `SEU-USUARIO.github.io` em
+`https://nathaliesk.github.io/emplake/`. Adicione `nathaliesk.github.io` em
 **Firebase → Authentication → Settings → Authorized domains**.
