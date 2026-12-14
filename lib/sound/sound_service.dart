@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -25,7 +26,10 @@ class SoundService {
     try {
       final bytes = _cache.putIfAbsent(sfx, () => _build(sfx));
       await _player.stop();
-      await _player.play(BytesSource(bytes), volume: 0.5);
+      final Source source = kIsWeb
+          ? UrlSource('data:audio/wav;base64,${base64Encode(bytes)}')
+          : BytesSource(bytes);
+      await _player.play(source, volume: 0.5);
     } catch (e) {
       // Som é opcional: se o navegador bloquear, o jogo segue normalmente.
       debugPrint('Falha ao tocar som: $e');

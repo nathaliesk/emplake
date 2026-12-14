@@ -86,7 +86,9 @@ class _Zone extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
     final empty = tokens.isEmpty;
-    return Semantics(
+    return Tooltip(
+      message: l10n.slotTooltip,
+      child: Semantics(
       button: true,
       label: l10n.slotSemantics(index + 1),
       child: InkWell(
@@ -107,8 +109,10 @@ class _Zone extends StatelessWidget {
               width: empty ? 1.5 : 2,
             ),
           ),
+          // Fenda vazia: só um traço pontilhado (nada de "+", que daria a
+          // impressão de que só o operador + pode entrar ali).
           child: empty
-              ? Icon(Icons.add, size: 16, color: scheme.outline)
+              ? _DottedLine(color: scheme.outline)
               : Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -118,8 +122,28 @@ class _Zone extends StatelessWidget {
                 ),
         ),
       ),
+      ),
     );
   }
+}
+
+class _DottedLine extends StatelessWidget {
+  const _DottedLine({required this.color});
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < 6; i++)
+            Container(
+              width: 3,
+              height: 5,
+              margin: const EdgeInsets.symmetric(vertical: 2),
+              decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2)),
+            ),
+        ],
+      );
 }
 
 /// Ficha de operador. Depois de um acerto, as fichas "voltam para a roda":

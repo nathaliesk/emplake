@@ -2,8 +2,8 @@ import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
 import 'package:firebase_ui_auth/firebase_ui_auth.dart' show FirebaseUIAuth;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 
+import '../core/theme/app_theme.dart';
 import '../core/widgets/app_loader.dart';
 import '../core/widgets/language_selector.dart';
 import '../game/state/game_controller.dart';
@@ -62,7 +62,7 @@ class SettingsPage extends ConsumerWidget {
             expandedInsets: EdgeInsets.zero,
             dropdownMenuEntries: [
               for (final f in availableFonts)
-                DropdownMenuEntry(value: f, label: f, style: MenuItemButton.styleFrom(textStyle: GoogleFonts.getFont(f))),
+                DropdownMenuEntry(value: f, label: f, style: MenuItemButton.styleFrom(textStyle: fontSample(f))),
             ],
             onSelected: (f) {
               if (f != null) c.setFontFamily(f);
@@ -93,7 +93,7 @@ class SettingsPage extends ConsumerWidget {
               for (final p in ThemePreset.values)
                 ActionChip(
                   avatar: CircleAvatar(backgroundColor: p.seed, radius: 8),
-                  label: Text(presetName(p), style: GoogleFonts.getFont(p.font)),
+                  label: Text(presetName(p), style: fontSample(p.font)),
                   onPressed: () => c.applyPreset(p),
                 ),
             ],

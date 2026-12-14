@@ -9,9 +9,11 @@ final sharedPreferencesProvider = Provider<SharedPreferences>(
   (ref) => throw UnimplementedError('Sobrescrito no main()'),
 );
 
-/// Fontes oferecidas (todas do Google Fonts, funcionam na web).
+/// Fontes oferecidas. Helvetica é fonte do sistema (com Arial como reserva);
+/// as demais vêm do Google Fonts.
 const availableFonts = <String>[
   'Roboto',
+  'Helvetica',
   'Inter',
   'EB Garamond',
   'Lato',

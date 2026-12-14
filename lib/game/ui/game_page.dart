@@ -33,9 +33,22 @@ class _GamePageState extends ConsumerState<GamePage> {
 
   void _retry() => setState(() => _loading = ref.read(gameProvider.notifier).ensureLoaded());
 
+  /// Feedback de acerto bem visível: um diálogo que só some quando o
+  /// jogador decide (ver a placa ou ir para a próxima).
+  Future<void> _showSuccess() async {
+    final goNext = await showDialog<bool>(
+      context: context,
+      builder: (context) => const _SuccessDialog(),
+    );
+    if (goNext == true && mounted) ref.read(gameProvider.notifier).next();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    ref.listen<RoundStatus>(gameProvider.select((s) => s.status), (previous, next) {
+      if (next == RoundStatus.success && previous != RoundStatus.success) _showSuccess();
+    });
     return Scaffold(
       body: SafeArea(
         child: FutureBuilder<void>(
@@ -250,7 +263,14 @@ class _Board extends ConsumerWidget {
             decoration: BoxDecoration(
               color: const Color(0xFFE9E9E4),
               borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: const Color(0xFF262626), width: 4),
+              border: Border.all(
+                color: switch (game.status) {
+                  RoundStatus.success => const Color(0xFF2E7D32),
+                  RoundStatus.error => scheme.error,
+                  _ => const Color(0xFF262626),
+                },
+                width: 4,
+              ),
               boxShadow: [
                 BoxShadow(color: scheme.shadow.withValues(alpha: 0.25), blurRadius: 18, offset: const Offset(0, 8)),
               ],
@@ -490,6 +510,53 @@ class _Actions extends ConsumerWidget {
       runSpacing: 12,
       alignment: WrapAlignment.center,
       children: buttons,
+    );
+  }
+}
+
+class _SuccessDialog extends ConsumerWidget {
+  const _SuccessDialog();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final game = ref.watch(gameProvider);
+    final theme = Theme.of(context);
+    return AlertDialog(
+      icon: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0.2, end: 1),
+        duration: const Duration(milliseconds: 600),
+        curve: Curves.elasticOut,
+        builder: (context, v, child) => Transform.scale(scale: v, child: child),
+        child: const Icon(Icons.verified, size: 72, color: Color(0xFF2E7D32)),
+      ),
+      title: Text(l10n.successTitle, textAlign: TextAlign.center),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(l10n.successMessage(game.lastPoints), textAlign: TextAlign.center),
+          if (game.solvedLatex != null) ...[
+            const SizedBox(height: 16),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Math.tex(
+                game.solvedLatex!,
+                textStyle: TextStyle(fontSize: 24, color: theme.colorScheme.onSurface),
+                onErrorFallback: (e) => Text(game.solvedLatex!),
+              ),
+            ),
+          ],
+        ],
+      ),
+      actionsAlignment: MainAxisAlignment.center,
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.close)),
+        FilledButton.icon(
+          onPressed: () => Navigator.of(context).pop(true),
+          icon: const Icon(Icons.arrow_forward),
+          label: Text(l10n.nextPlate),
+        ),
+      ],
     );
   }
 }

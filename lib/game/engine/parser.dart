@@ -9,11 +9,17 @@ import 'token.dart';
 /// expr    := term (('+' | '−') term)*
 /// term    := unary (('×' | '÷') unary)*
 /// unary   := '−' unary | power
-/// power   := prefix ('**' unary)?          // associativo à direita
-/// prefix  := ('√' | '∛') prefix | '−' prefix | postfix
-/// postfix := primary '!'*
+/// power   := postfix ('**' unary)?         // associativo à direita
+/// postfix := prefix '!'*
+/// prefix  := ('√' | '∛') prefix | '−' prefix | primary
 /// primary := digitos | '(' expr ')' | '|' expr '|' | '⌊' expr '⌋' | '⌈' expr '⌉'
 /// ```
+/// Precedência igual à do Emplake original:
+/// - × e ÷ antes de + e − binários: 1 + 2 × 3 = 1 + (2 × 3);
+/// - √ e ∛ valem só para o número logo à frente: √8! = (√8)!;
+/// - ! vale só para o número (ou parênteses) logo antes: 2 × 3! = 2 × (3!);
+/// - o − unário vale só para o que vem logo depois: −2 + 2 = (−2) + 2.
+///
 /// Dígitos vizinhos sem operador entre eles formam um número só (2 8 → 28).
 class Parser {
   final List<Token> _tokens;
@@ -90,7 +96,7 @@ class Parser {
   }
 
   Node _power() {
-    final base = _prefix();
+    final base = _postfix();
     if (_check(TokenKind.power)) {
       _advance();
       return BinaryNode(BinaryOp.power, base, _unary());
@@ -98,6 +104,19 @@ class Parser {
     return base;
   }
 
+  /// O fatorial se aplica ao que está imediatamente antes dele, inclusive a
+  /// uma raiz: √8! = (√8)!.
+  Node _postfix() {
+    var node = _prefix();
+    while (_check(TokenKind.factorial)) {
+      _advance();
+      node = UnaryNode(UnaryOp.factorial, node);
+    }
+    return node;
+  }
+
+  /// Raízes e o − unário depois de outro operador valem só para o número
+  /// (ou expressão entre delimitadores) logo à frente.
   Node _prefix() {
     if (_check(TokenKind.sqrt)) {
       _advance();
@@ -111,16 +130,7 @@ class Parser {
       _advance();
       return UnaryNode(UnaryOp.negate, _prefix());
     }
-    return _postfix();
-  }
-
-  Node _postfix() {
-    var node = _primary();
-    while (_check(TokenKind.factorial)) {
-      _advance();
-      node = UnaryNode(UnaryOp.factorial, node);
-    }
-    return node;
+    return _primary();
   }
 
   Node _primary() {

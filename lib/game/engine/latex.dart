@@ -33,11 +33,21 @@ class LatexBuilder {
         UnaryOp.negate => '-${fromNode(child)}',
         UnaryOp.sqrt => '\\sqrt{${_inner(child)}}',
         UnaryOp.cbrt => '\\sqrt[3]{${_inner(child)}}',
-        UnaryOp.factorial => '${fromNode(child)}!',
+        UnaryOp.factorial => '${_factorialBase(child)}!',
         UnaryOp.abs => '\\left|${fromNode(child)}\\right|',
         UnaryOp.floor => '\\left\\lfloor ${fromNode(child)} \\right\\rfloor',
         UnaryOp.ceil => '\\left\\lceil ${fromNode(child)} \\right\\rceil',
       };
+
+  /// Base do fatorial: número, parênteses e delimitadores ficam como estão;
+  /// raiz e outro fatorial também (√8! e 3!! são lidos sem ambiguidade);
+  /// o − unário ganha parênteses para não parecer −(4!).
+  static String _factorialBase(Node child) {
+    if (child is UnaryNode && child.op == UnaryOp.negate) {
+      return '\\left(${fromNode(child)}\\right)';
+    }
+    return fromNode(child);
+  }
 
   static String _binary(BinaryOp op, Node l, Node r) => switch (op) {
         BinaryOp.add => '${fromNode(l)} + ${fromNode(r)}',

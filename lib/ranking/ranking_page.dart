@@ -45,9 +45,7 @@ class _RankingPageState extends ConsumerState<RankingPage> {
           if (list.isEmpty) {
             return Center(child: Text(l10n.rankingEmpty, textAlign: TextAlign.center));
           }
-          return RefreshIndicator(
-            onRefresh: _refresh,
-            child: ListView.builder(
+          return ListView.builder(
               padding: const EdgeInsets.all(16),
               itemCount: list.length,
               itemBuilder: (context, i) {
@@ -79,7 +77,6 @@ class _RankingPageState extends ConsumerState<RankingPage> {
                   ),
                 );
               },
-            ),
           );
         },
       ),

@@ -88,9 +88,10 @@ void main() {
       expect(ok(Level.easy, '5/2*2=5'), isTrue);
       expect(err(Level.intermediate, '5/2*2=5'), EvalErrorCode.nonIntegerDivision);
     });
-    test('raiz não exata: aproximada no Fácil, erro nos demais', () {
-      expect(ok(Level.easy, 'r2*r2=2'), isTrue);
-      expect(err(Level.advanced, 'r2*r2=2'), EvalErrorCode.inexactRoot);
+    test('raiz não exata usa a parte inteira (como no original)', () {
+      expect(ok(Level.advanced, 'r8=2'), isTrue);
+      expect(ok(Level.intermediate, 'c9=2'), isTrue);
+      expect(ok(Level.intermediate, 'c-9=-2'), isTrue);
     });
     test('operador fora do nível', () {
       expect(err(Level.hard, 'r9=3'), EvalErrorCode.operatorNotAllowed);
@@ -108,7 +109,30 @@ void main() {
     });
   });
 
+  group('Precedência do enunciado (e-mail do professor)', () {
+    test('× e ÷ antes de + e −', () => expect(ok(Level.hard, '1+2*3=7'), isTrue));
+    test('√ vale só para o número à frente: √8! = (√8)!', () {
+      expect(ok(Level.advanced, 'r8!+0=1+1'), isTrue);
+    });
+    test('! vale só para o número antes: 2×3! = 2×(3!)', () {
+      expect(ok(Level.advanced, '2*3!=8+4'), isTrue);
+    });
+    test('− unário vale só para o que vem depois', () {
+      expect(ok(Level.hard, '-2+2=0+0'), isTrue);
+      expect(ok(Level.advanced, '--2+0!=3+0'), isTrue);
+      expect(ok(Level.hard, '-(-2+5)=4-7'), isTrue);
+    });
+    test('expressões compostas do original são aceitas pelo parser', () {
+      expect(() => Parser.parseEquation(t('--(c(-(3!-r(8))))+7!!=c(r(8!))')), returnsNormally);
+      expect(() => Parser.parseEquation(t('r(r(-(2-6)!!)!)=(r8)*1!')), returnsNormally);
+    });
+  });
+
   group('LaTeX', () {
+    test('fatorial depois de raiz', () {
+      final eq = Parser.parseEquation(t('r8!+0=1+1'));
+      expect(LatexBuilder.fromNode(eq.left), r'\sqrt{8}! + 0');
+    });
     test('raiz e potência', () {
       final eq = Parser.parseEquation(t('r(8+1)=3^1'));
       expect(LatexBuilder.fromNode(eq.left), r'\sqrt{8 + 1}');

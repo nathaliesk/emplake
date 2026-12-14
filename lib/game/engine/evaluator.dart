@@ -106,16 +106,25 @@ class Evaluator {
     }
   }
 
+  /// Raiz exata quando existe; senão, a parte inteira da raiz (como no
+  /// Emplake original, em que √8 vale 2 e portanto √8! + 0 = 1 + 1).
   Value _root(Value v, int k) {
     if (k.isEven && v.asDouble < 0) throw const EvalException(EvalErrorCode.negativeRoot);
     if (v is Exact) {
       final r = v.value.exactRoot(k);
       if (r != null) return Exact(r);
     }
-    if (!level.allowsNonIntegerDivision) throw const EvalException(EvalErrorCode.inexactRoot);
     final d = v.asDouble;
-    final root = k == 2 ? math.sqrt(d) : (d < 0 ? -math.pow(-d, 1 / 3) : math.pow(d, 1 / 3));
-    return Approx(root.toDouble());
+    final magnitude = math.pow(d.abs(), 1 / k).toDouble();
+    var root = (magnitude + 1e-9).floor();
+    // Corrige erros de arredondamento do double.
+    while (math.pow(root + 1, k) <= d.abs()) {
+      root++;
+    }
+    while (root > 0 && math.pow(root, k) > d.abs()) {
+      root--;
+    }
+    return Exact(Rational.fromInt(d < 0 ? -root : root));
   }
 
   Value _factorial(Value v) {

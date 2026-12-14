@@ -56,10 +56,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
           if (snapshot.hasError || !snapshot.hasData) {
             return ErrorRetry(message: l10n.loadError, retryLabel: l10n.retry, onRetry: _refresh);
           }
-          return RefreshIndicator(
-            onRefresh: _refresh,
-            child: _HistoryContent(stats: snapshot.data!),
-          );
+          return _HistoryContent(stats: snapshot.data!);
         },
       ),
     );

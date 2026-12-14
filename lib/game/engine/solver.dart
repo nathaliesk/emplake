@@ -137,12 +137,13 @@ class Solver {
   Iterable<_Q> _unaries(_Q v) sync* {
     final neg = _Q.of(-v.n, v.d);
     if (neg != null) yield neg;
+    // Raízes: exatas, ou a parte inteira da raiz para inteiros (√8 = 2).
     if (_hasSqrt && v.n >= 0) {
-      final r = _root(v, 2);
+      final r = v.isInt ? _Q.integer(_floorRoot(v.n, 2)) : _root(v, 2);
       if (r != null) yield r;
     }
     if (_hasCbrt) {
-      final r = _root(v, 3);
+      final r = v.isInt ? _Q.integer(_floorRoot(v.n, 3)) : _root(v, 3);
       if (r != null) yield r;
     }
     if (_hasFact && v.isInt && v.n >= 0 && v.n <= 9) {
@@ -212,6 +213,27 @@ class Solver {
       if (p == ax) return neg ? -c : c;
     }
     return null;
+  }
+
+  /// Parte inteira da raiz k-ésima (com sinal, para k ímpar).
+  static int _floorRoot(int x, int k) {
+    final ax = x.abs();
+    var r = math.pow(ax, 1 / k).floor();
+    while (_ipow(r + 1, k) <= ax) {
+      r++;
+    }
+    while (r > 0 && _ipow(r, k) > ax) {
+      r--;
+    }
+    return x < 0 ? -r : r;
+  }
+
+  static int _ipow(int b, int k) {
+    var p = 1;
+    for (var i = 0; i < k; i++) {
+      p *= b;
+    }
+    return p;
   }
 
   static int _factorial(int n) {

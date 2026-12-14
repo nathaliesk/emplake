@@ -52,6 +52,17 @@
   "wheelBackspace": "Apagar o último",
   "wheelClear": "Esvaziar fenda",
   "wheelDone": "Pronto",
+  "slotTooltip": "Toque para inserir operadores aqui",
+  "wheelCursorHint": "O próximo operador entra onde está o cursor. Toque entre as peças para mudar a posição.",
+  "wheelCursorHere": "Inserir na posição {index}",
+  "@wheelCursorHere": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "helpPrecedence": "Precedência: × e ÷ antes de + e −; √ e ∛ valem só para o número logo à frente (√8! = (√8)!); ! vale só para o que vem logo antes (2 × 3! = 2 × (3!)); o − unário vale só para o que vem logo depois (−2 + 2 = 0). Raiz não exata usa a parte inteira (√8 = 2). Use parênteses para mudar a ordem.",
   "wheelEmpty": "fenda vazia",
   "loadingPlate": "Procurando uma placa que você ainda não resolveu…",
   "allSolved": "Uau! Não encontramos mais placas novas neste nível. Tente outro nível.",
@@ -121,10 +132,11 @@
   "resetSettings": "Restaurar padrão",
   "helpTitle": "Como jogar",
   "helpGoal": "A placa mostra 4 dígitos. Sem mudar a ordem deles, insira operadores e o sinal de = para formar uma igualdade verdadeira.",
-  "helpSlots": "Toque numa fenda (os espaços entre e ao lado dos dígitos) para abrir a roda de operadores. Cada toque na roda acrescenta um operador naquela fenda.",
+  "helpSlots": "Toque numa fenda (os traços pontilhados entre e ao lado dos dígitos) para abrir a roda de operadores. Cada toque na roda insere um operador onde está o cursor; dá para colocar quantos quiser e em qualquer posição, até entre dois parênteses. O botão central da roda apaga o operador antes do cursor.",
   "helpEquals": "O = já está na placa: use as setas ao lado dele para mudar a posição.",
   "helpJoin": "Dígitos vizinhos sem operador entre eles formam um número só (2 e 8 viram 28).",
-  "helpDivision": "Só o nível Fácil aceita divisões e raízes com resultado não inteiro.",
+  "helpWrong": "Errou? Os operadores continuam na placa para você corrigir.",
+  "helpDivision": "Só o nível Fácil aceita divisões com resultado não inteiro.",
   "helpOperators": "Operadores do nível {level}:",
   "@helpOperators": {
     "placeholders": {

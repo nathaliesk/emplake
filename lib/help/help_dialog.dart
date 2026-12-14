@@ -50,6 +50,8 @@ class _HelpDialog extends ConsumerWidget {
               item(Icons.touch_app_outlined, l10n.helpSlots),
               item(Icons.drag_handle, l10n.helpEquals),
               item(Icons.link, l10n.helpJoin),
+              item(Icons.account_tree_outlined, l10n.helpPrecedence),
+              item(Icons.undo, l10n.helpWrong),
               item(Icons.percent, l10n.helpDivision),
               item(Icons.skip_next, l10n.helpSkip),
               const SizedBox(height: 4),

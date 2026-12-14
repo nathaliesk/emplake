@@ -226,6 +226,26 @@ class GameController extends Notifier<GameState> {
     _updateZone(zone, (z) => [...z, Token(kind)]);
   }
 
+  /// Insere um operador na posição [index] da fenda (entre dois operadores
+  /// que já estão lá, no começo ou no fim).
+  void insertToken(int zone, int index, TokenKind kind) {
+    if (!_editable) return;
+    _sound.play(Sfx.tap);
+    _updateZone(zone, (z) {
+      final i = index.clamp(0, z.length);
+      return [...z.sublist(0, i), Token(kind), ...z.sublist(i)];
+    });
+  }
+
+  /// Remove o operador da posição [index] da fenda.
+  void removeTokenAt(int zone, int index) {
+    if (!_editable) return;
+    _updateZone(zone, (z) {
+      if (index < 0 || index >= z.length) return z;
+      return [...z.sublist(0, index), ...z.sublist(index + 1)];
+    });
+  }
+
   void backspace(int zone) {
     if (!_editable) return;
     _updateZone(zone, (z) => z.isEmpty ? z : z.sublist(0, z.length - 1));
@@ -323,19 +343,25 @@ class GameController extends Notifier<GameState> {
       status: RoundStatus.success,
       score: s.score + points,
       lastPoints: points,
-      returning: true,
+      returning: false,
       saveFailed: false,
       solvedLatex: s.latex,
       clearError: true,
     );
-    Timer(const Duration(milliseconds: 750), () {
+    Timer(const Duration(milliseconds: 1800), () {
       if (state.number == number && state.status == RoundStatus.success) {
-        state = state.copyWith(
-          zones: const [[], [], [], [], []],
-          afterEquals: const [],
-          equalsGap: 2,
-          returning: false,
-        );
+        // Operadores voltam para a roda (animação) e depois a placa é limpa.
+        state = state.copyWith(returning: true);
+        Timer(const Duration(milliseconds: 800), () {
+          if (state.number == number && state.status == RoundStatus.success) {
+            state = state.copyWith(
+              zones: const [[], [], [], [], []],
+              afterEquals: const [],
+              equalsGap: 2,
+              returning: false,
+            );
+          }
+        });
       }
     });
 
